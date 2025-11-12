@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MiniShop — E-Commerce Portal</title>
+    <style>
+       /* === AMAZON-LIKE THEME INLINE CSS === */
+       * {box-sizing: border-box; margin:0; padding:0; font-family: 'Segoe UI', Arial, sans-serif;}
+       body {background-color:#f3f3f3; color:#111;}
+       header {background:#131921; color:white; display:flex; align-items:center; justify-content:space-between; padding:10px 20px;}
+          header h1 {font-size:22px; color:#ff9900;}
+          nav a {color:white; margin:0 10px; text-decoration:none; font-size:14px;}
+          nav a:hover {text-decoration:underline;}
+          .auth {display:flex; gap:10px;}
+          button {cursor:pointer; background:#ff9900; border:none; border-radius:4px; padding:6px 10px; font-weight:600;}
+          button:hover {background:#e68a00;}
+          main {max-width:1200px; margin:20px auto; background:white; padding:20px; border-radius:8px;}
+          section {display:none;}
+          section.active {display:block;}
+          .grid {display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:15px;}
+          .card {background:#fff; border:1px solid #ddd; border-radius:8px; padding:12px; box-shadow:0 1px 3px rgba(0,0,0,0.1);}
+          .card h3 {font-size:16px; margin-bottom:6px;}
+          .card p {font-size:14px;}
+          .form {display:flex; flex-direction:column; gap:10px; max-width:400px;}
+          input {padding:8px; border:1px solid #ccc; border-radius:4px;}
+          label {font-size:14px;}
+          .hidden {display:none;}
+          #reportPreview {white-space:pre-wrap; background:#fafafa; border:1px solid #ddd; padding:10px; border-radius:6px; margin-top:10px; max-height:200px; overflow:auto;}
+          footer {text-align:center; padding:20px; color:#666; font-size:13px;}
+       
+    </style>
+  </head>
+  <body>
+     
+    <header>
+         
+      <h1>MiniShop</h1>
+         
+      <nav>
+              <a href="#" data-target="home" class="active">Home</a>      
+        <a href="#" data-target="products">Products</a>      
+        <a href="#" data-target="orders">Orders</a>      
+        <a href="#" data-target="wishlist">Wishlist</a>      
+        <a href="#" data-target="reviews">Reviews</a>      
+        <a href="#" data-target="support">Customer Care</a>      
+        <a href="#" data-target="about">About</a>      
+        <a href="#" data-target="reporting">Reporting</a>    
+      </nav>
+         
+      <div class="auth">
+              <button id="showLogin">Login</button>      
+        <button id="showRegister">Register</button>      
+        <span
+          id="usernameDisplay"
+          style="display: none; font-weight: 600"
+        ></span>
+              <button id="logoutBtn" style="display: none">Logout</button>    
+      </div>
+       
+    </header>
+
+     
+    <main>
+         
+      <section id="home" class="active">
+             
+        <h2>Welcome to MiniShop</h2>
+             
+        <p>
+          Shop smarter with our lightweight e-commerce demo portal inspired by
+          Amazon.
+        </p>
+           
+      </section>
+
+         
+      <section id="products">
+             
+        <h2>Products</h2>
+             
+        <div id="productList" class="grid"></div>
+           
+      </section>
+
+         
+      <section id="orders">
+             
+        <h2>Your Orders</h2>
+             
+        <div id="ordersList"></div>
+           
+      </section>
+
+         
+      <section id="wishlist">
+             
+        <h2>Your Wishlist</h2>
+             
+        <div id="wishlistList"></div>
+           
+      </section>
+
+         
+      <section id="reviews">
+             
+        <h2>Comments & Reviews</h2>
+             
+        <form id="reviewForm" class="form">
+                 
+          <label>Product ID: <input id="reviewProductId" required /></label>    
+             
+          <label
+            >Rating (1–5):
+            <input id="reviewRating" type="number" min="1" max="5" required
+          /></label>
+                 
+          <label>Comment: <input id="reviewComment" required /></label>        
+          <button type="submit">Submit Review</button>      
+        </form>
+             
+        <div id="reviewsList"></div>
+           
+      </section>
+
+         
+      <section id="support">
+             
+        <h2>Customer Care</h2>
+             
+        <form id="supportForm" class="form">
+                  <label>Name: <input id="supportName" required /></label>      
+            <label>Email: <input id="supportEmail" required /></label>        
+          <label>Issue: <input id="supportIssue" required /></label>        
+          <button type="submit">Submit Ticket</button>      
+        </form>
+             
+        <div id="supportTickets"></div>
+           
+      </section>
+
+         
+      <section id="about">
+             
+        <h2>About MiniShop</h2>
+             
+        <p>
+          This project simulates an e-commerce portal with navigation, login,
+          wishlist, orders, reviews, and customer care options.
+        </p>
+           
+      </section>
+
+         
+      <section id="reporting">
+             
+        <h2>Reporting</h2>
+              <button id="downloadReport">Download Report</button>      
+        <pre id="reportPreview"></pre>
+           
+      </section>
+
+             
+      <div
+        id="modal"
+        class="hidden"
+        style="
+          position: fixed;
+          inset: 0;
+          background: rgba(0, 0, 0, 0.4);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        "
+      >
+             
+        <div
+          style="
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            min-width: 300px;
+            position: relative;
+          "
+        >
+                 
+          <button
+            id="closeModal"
+            style="
+              position: absolute;
+              top: 5px;
+              right: 8px;
+              border: none;
+              background: transparent;
+              font-size: 18px;
+              cursor: pointer;
+            "
+          >
+            ✕
+          </button>
+
+                 
+          <div id="loginBox" class="hidden">
+                     
+            <h3>Login</h3>
+                     
+            <form id="loginForm" class="form">
+                         
+              <label>Email: <input id="loginEmail" required /></label>          
+               
+              <label
+                >Password: <input id="loginPassword" type="password" required
+              /></label>
+                          <button type="submit">Login</button>          
+            </form>
+                   
+          </div>
+
+                 
+          <div id="registerBox" class="hidden">
+                     
+            <h3>Register</h3>
+                     
+            <form id="registerForm" class="form">
+                          <label>Name: <input id="regName" required /></label>  
+                        <label>Email: <input id="regEmail" required /></label>  
+                       
+              <label
+                >Password: <input id="regPassword" type="password" required
+              /></label>
+                         
+              <label
+                >Confirm Password:
+                <input id="regPassword2" type="password" required
+              /></label>
+                          <button type="submit">Register</button>          
+            </form>
+                   
+          </div>
+               
+        </div>
+           
+      </div>
+       
+    </main>
+
+     
+    <footer>
+          © 2025 MiniShop | Built for Assignment 3 — E-Commerce Portal  
+    </footer>
+
+     
+    <script>
+      // === JS LOGIC (INLINE) ===
+      const sections = document.querySelectorAll("main section");
+      const navLinks = document.querySelectorAll("nav a");
+      navLinks.forEach(
+        (a) =>
+          (a.onclick = (e) => {
+            e.preventDefault();
+            sections.forEach((s) => s.classList.remove("active"));
+            navLinks.forEach((n) => n.classList.remove("active"));
+            document.getElementById(a.dataset.target).classList.add("active");
+            a.classList.add("active");
+          })
+      );
+
+      const modal = document.getElementById("modal");
+      const loginBox = document.getElementById("loginBox");
+      const registerBox = document.getElementById("registerBox");
+      const showLogin = document.getElementById("showLogin");
+      const showRegister = document.getElementById("showRegister");
+      const logoutBtn = document.getElementById("logoutBtn");
+      const usernameDisplay = document.getElementById("usernameDisplay");
+
+      showLogin.onclick = () => {
+        modal.classList.remove("hidden");
+        loginBox.classList.remove("hidden");
+        registerBox.classList.add("hidden");
+      };
+      showRegister.onclick = () => {
+        modal.classList.remove("hidden");
+        registerBox.classList.remove("hidden");
+        loginBox.classList.add("hidden");
+      };
+      document.getElementById("closeModal").onclick = () =>
+        modal.classList.add("hidden");
+
+      function emailValid(e) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+      }
+      function saveUsers(u) {
+        localStorage.setItem("mini_users", JSON.stringify(u));
+      }
+      function loadUsers() {
+        return JSON.parse(localStorage.getItem("mini_users") || "[]");
+      }
+      function saveSession(u) {
+        localStorage.setItem("mini_session", JSON.stringify(u));
+        updateAuth();
+      }
+      function loadSession() {
+        return JSON.parse(localStorage.getItem("mini_session") || "null");
+      }
+      function logout() {
+        localStorage.removeItem("mini_session");
+        updateAuth();
+      }
+
+      document.getElementById("registerForm").onsubmit = (e) => {
+        e.preventDefault();
+        const name = regName.value.trim();
+        const email = regEmail.value.trim();
+        const pw = regPassword.value,
+          pw2 = regPassword2.value;
+        if (!name || !emailValid(email) || pw.length < 6 || pw !== pw2) {
+          alert("Invalid input");
+          return;
+        }
+        let users = loadUsers();
+        if (users.find((u) => u.email === email)) {
+          alert("Email already registered");
+          return;
+        }
+        users.push({ name, email, password: pw });
+        saveUsers(users);
+        alert("Registered! Now login.");
+        modal.classList.add("hidden");
+      };
+
+      document.getElementById("loginForm").onsubmit = (e) => {
+        e.preventDefault();
+        const email = loginEmail.value.trim(),
+          pw = loginPassword.value;
+        const user = loadUsers().find(
+          (u) => u.email === email && u.password === pw
+        );
+        if (!user) return alert("Invalid credentials");
+        saveSession({ name: user.name, email: user.email });
+        modal.classList.add("hidden");
+      };
+      logoutBtn.onclick = logout;
+
+      function updateAuth() {
+        const s = loadSession();
+        if (s) {
+          usernameDisplay.textContent = s.name;
+          usernameDisplay.style.display = "inline";
+          logoutBtn.style.display = "inline";
+          showLogin.style.display = "none";
+          showRegister.style.display = "none";
+        } else {
+          usernameDisplay.style.display = "none";
+          logoutBtn.style.display = "none";
+          showLogin.style.display = "inline";
+          showRegister.style.display = "inline";
+        }
+      } // === PRODUCT, WISHLIST, ORDERS, REVIEWS, SUPPORT ===
+
+      const products = [
+        { id: "p1", name: "Wireless Earbuds", price: 1299 },
+        { id: "p2", name: "Smartphone Cover", price: 499 },
+        { id: "p3", name: "Bluetooth Speaker", price: 1599 },
+        { id: "p4", name: "Laptop Sleeve", price: 899 },
+        { id: "p5", name: "Fitness Watch", price: 2499 },
+      ];
+      const productList = document.getElementById("productList");
+      function renderProducts() {
+        productList.innerHTML = "";
+        products.forEach((p) => {
+          const c = document.createElement("div");
+          c.className = "card";
+          // *** FIX: Removed stray backslashes and fixed multi-line template literal ***
+          c.innerHTML = `<h3>${p.name}</h3><p>₹${p.price}</p>
+              <button onclick="addWishlist('${p.id}')">Add to Wishlist</button>
+              <button onclick="addOrder('${p.id}')">Buy Now</button>`;
+          productList.appendChild(c);
+        });
+      }
+      renderProducts();
+
+      function load(key) {
+        return JSON.parse(localStorage.getItem(key) || "[]");
+      }
+      function save(key, data) {
+        localStorage.setItem(key, JSON.stringify(data));
+      }
+
+      function addWishlist(id) {
+        const item = products.find((p) => p.id === id);
+        let wl = load("wishlist");
+        if (wl.find((p) => p.id === id)) return alert("Already in wishlist");
+        wl.push(item);
+        save("wishlist", wl);
+        renderWishlist();
+        alert("Added to wishlist");
+      }
+      function renderWishlist() {
+        const wl = load("wishlist");
+        // *** FIX: Removed stray backslashes (\) ***
+        wishlistList.innerHTML = wl.length
+          ? wl
+              .map(
+                (i) =>
+                  `<div class='card'><b>${i.name}</b><p>₹${i.price}</p></div>`
+              )
+              .join("")
+          : "<p>No items</p>";
+      }
+
+      function addOrder(id) {
+        const item = products.find((p) => p.id === id);
+        let orders = load("orders");
+        orders.push({
+          ...item,
+          date: new Date().toLocaleString(),
+          status: "Processing",
+        });
+        save("orders", orders);
+        renderOrders();
+        alert("Order placed!");
+      }
+      function renderOrders() {
+        const orders = load("orders");
+        // *** FIX: Removed stray backslashes (\) ***
+        ordersList.innerHTML = orders.length
+          ? orders
+              .map(
+                (o) =>
+                  `<div class='card'><b>${o.name}</b><p>₹${o.price}</p><small>${o.date} | ${o.status}</small></div>`
+              )
+              .join("")
+          : "<p>No orders</p>";
+      }
+
+      reviewForm.onsubmit = (e) => {
+        e.preventDefault();
+        const pid = reviewProductId.value.trim(),
+          rating = Number(reviewRating.value),
+          cmt = reviewComment.value.trim();
+        if (!pid || !cmt || rating < 1 || rating > 5)
+          return alert("Invalid review");
+        let rev = load("reviews");
+        rev.push({ pid, rating, cmt, date: new Date().toLocaleString() });
+        save("reviews", rev);
+        renderReviews();
+        alert("Review added!");
+      };
+      function renderReviews() {
+        const rev = load("reviews");
+        // *** FIX: Removed stray backslashes (\) ***
+        reviewsList.innerHTML = rev.length
+          ? rev
+              .map(
+                (r) =>
+                  `<div class='card'><b>${r.pid}</b><p>Rating: ${r.rating}/5 — ${r.cmt}</p></div>`
+              )
+              .join("")
+          : "<p>No reviews yet</p>";
+      }
+
+      supportForm.onsubmit = (e) => {
+        e.preventDefault();
+        const n = supportName.value.trim(),
+          e1 = supportEmail.value.trim(),
+          i = supportIssue.value.trim();
+        if (!n || !i || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e1))
+          return alert("Invalid details");
+        let t = load("tickets");
+        t.push({ n, e1, i, date: new Date().toLocaleString(), status: "Open" });
+        save("tickets", t);
+        renderTickets();
+        alert("Ticket submitted");
+      };
+      function renderTickets() {
+        const t = load("tickets");
+        // *** FIX: Removed stray backslashes (\) ***
+        supportTickets.innerHTML = t.length
+          ? t
+              .map(
+                (x) =>
+                  `<div class='card'><b>${x.n}</b><p>${x.i}</p><small>${x.date}</small></div>`
+              )
+              .join("")
+          : "<p>No tickets</p>";
+      }
+
+      downloadReport.onclick = () => {
+        const report = {
+          generatedAt: new Date().toLocaleString(),
+          users: loadUsers(),
+          wishlist: load("wishlist"),
+          orders: load("orders"),
+          reviews: load("reviews"),
+          tickets: load("tickets"),
+        };
+        reportPreview.textContent = JSON.stringify(report, null, 2);
+        const blob = new Blob([JSON.stringify(report, null, 2)], {
+          type: "application/json",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "report.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      updateAuth();
+      renderWishlist();
+      renderOrders();
+      renderReviews();
+      renderTickets();
+      if (!loadUsers().length)
+        saveUsers([
+          {
+            name: "Test User",
+            email: "test@example.com",
+            password: "password",
+          },
+        ]);
+    </script>
+  </body>
+</html>
